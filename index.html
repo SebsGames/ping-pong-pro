@@ -1,0 +1,1064 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>Championship Table Tennis - Ping Pong Pro</title>
+    <style>
+        :root {
+            --bg-color: #0f172a;
+            --panel-color: #1e293b;
+            --text-color: #f8fafc;
+            --accent-color: #3b82f6;
+            --accent-hover: #2563eb;
+            --success-color: #10b981;
+            --border-radius: 12px;
+        }
+
+        .light-mode {
+            --bg-color: #f1f5f9;
+            --panel-color: #ffffff;
+            --text-color: #0f172a;
+            --accent-color: #2563eb;
+            --accent-hover: #1d4ed8;
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            user-select: none;
+            -webkit-user-select: none;
+            touch-action: none;
+        }
+
+        body {
+            background-color: var(--bg-color);
+            color: var(--text-color);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+            overflow: hidden;
+            transition: background-color 0.3s, color 0.3s;
+            padding: 10px;
+        }
+
+        #app-container {
+            position: relative;
+            width: 800px;
+            height: 600px;
+            background-color: var(--panel-color);
+            border-radius: var(--border-radius);
+            box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.4);
+            overflow: hidden;
+            border: 1px solid rgba(255,255,255,0.1);
+        }
+
+        @media (max-width: 820px) {
+            body {
+                padding: 0;
+            }
+            #app-container {
+                transform: scale(calc(window.innerWidth / 820));
+                transform-origin: center center;
+                max-width: 100vw;
+                max-height: 100vh;
+            }
+        }
+
+        .screen {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            display: none;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            padding: 40px;
+            z-index: 10;
+            background-color: var(--panel-color);
+        }
+
+        .screen.active {
+            display: flex !important;
+            opacity: 1;
+        }
+
+        h1 {
+            font-size: 3rem;
+            margin-bottom: 10px;
+            background: linear-gradient(to right, #10b981, #3b82f6);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            text-transform: uppercase;
+            letter-spacing: 2px;
+        }
+
+        h2 {
+            margin-bottom: 15px;
+            font-weight: 600;
+        }
+
+        .btn {
+            background-color: var(--accent-color);
+            color: white;
+            border: none;
+            padding: 12px 30px;
+            font-size: 1rem;
+            font-weight: bold;
+            border-radius: var(--border-radius);
+            cursor: pointer;
+            transition: all 0.2s ease;
+            margin: 8px;
+            min-width: 220px;
+            text-align: center;
+        }
+
+        .btn:hover {
+            background-color: var(--accent-hover);
+            transform: translateY(-2px);
+        }
+
+        .btn-secondary {
+            background-color: #475569;
+        }
+        .btn-secondary:hover {
+            background-color: #334155;
+        }
+
+        .top-info {
+            position: absolute;
+            top: 20px;
+            right: 20px;
+            display: flex;
+            align-items: center;
+            gap: 15px;
+            z-index: 100;
+        }
+
+        .coin-display {
+            background: rgba(245, 158, 11, 0.15);
+            color: #d97706;
+            padding: 8px 16px;
+            border-radius: 20px;
+            font-weight: bold;
+            border: 1px solid rgba(245, 158, 11, 0.3);
+            display: flex;
+            align-items: center;
+            gap: 6px;
+        }
+
+        .profile-hud {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            background: rgba(0,0,0,0.1);
+            padding: 4px 14px 4px 6px;
+            border-radius: 30px;
+        }
+
+        .avatar-circle {
+            width: 36px;
+            height: 36px;
+            border-radius: 50%;
+            border: 2px solid var(--accent-color);
+            position: relative;
+            background: #475569;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 18px;
+        }
+
+        .flag-mini {
+            position: absolute;
+            bottom: -4px;
+            right: -4px;
+            width: 18px;
+            height: 18px;
+            border-radius: 50%;
+            border: 1px solid white;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 10px;
+            background: #fff;
+        }
+
+        .grid-container {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 12px;
+            width: 100%;
+            max-height: 300px;
+            overflow-y: auto;
+            padding: 10px;
+            margin-bottom: 15px;
+        }
+
+        .card {
+            background: rgba(255, 255, 255, 0.04);
+            border: 1px solid rgba(255,255,255,0.05);
+            border-radius: var(--border-radius);
+            padding: 12px;
+            text-align: center;
+            cursor: pointer;
+            transition: all 0.2s;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+        }
+
+        .card.selected {
+            border-color: var(--success-color);
+            background: rgba(16, 185, 129, 0.08);
+        }
+
+        .preview-canvas {
+            background: #111827;
+            border-radius: 8px;
+            margin-bottom: 8px;
+            border: 1px solid rgba(255,255,255,0.1);
+        }
+
+        .setting-row {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            width: 100%;
+            max-width: 440px;
+            margin: 12px 0;
+            background: rgba(0,0,0,0.1);
+            padding: 10px 15px;
+            border-radius: 8px;
+        }
+
+        select, input[type="text"] {
+            padding: 8px 12px;
+            border-radius: 6px;
+            border: 1px solid #475569;
+            background-color: var(--panel-color);
+            color: var(--text-color);
+            font-size: 1rem;
+        }
+
+        #game-canvas {
+            display: none;
+            width: 100%;
+            height: 100%;
+        }
+
+        .ingame-ui {
+            position: absolute;
+            top: 25px;
+            width: 100%;
+            display: none;
+            justify-content: space-between;
+            align-items: center;
+            padding: 0 40px;
+            font-size: 1.25rem;
+            font-weight: bold;
+            z-index: 50;
+            color: white;
+        }
+
+        .hud-player-profile {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            background: rgba(0, 0, 0, 0.4);
+            padding: 6px 16px;
+            border-radius: 20px;
+            pointer-events: none;
+        }
+
+        .hud-actions {
+            display: flex;
+            gap: 10px;
+            pointer-events: auto;
+        }
+
+        .hud-btn {
+            background: rgba(255, 255, 255, 0.2);
+            color: white;
+            border: 1px solid rgba(255,255,255,0.4);
+            padding: 6px 14px;
+            border-radius: 20px;
+            font-size: 0.9rem;
+            font-weight: bold;
+            cursor: pointer;
+            transition: background 0.2s;
+        }
+        .hud-btn:hover {
+            background: rgba(255, 255, 255, 0.35);
+        }
+        .hud-btn.btn-exit {
+            background: rgba(239, 68, 68, 0.4);
+            border-color: rgba(239, 68, 68, 0.6);
+        }
+        .hud-btn.btn-exit:hover {
+            background: rgba(239, 68, 68, 0.6);
+        }
+
+        #pause-overlay {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(15, 23, 42, 0.85);
+            backdrop-filter: blur(4px);
+            -webkit-backdrop-filter: blur(4px);
+            display: none;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            z-index: 200;
+        }
+
+        .shop-tabs {
+            display: flex;
+            gap: 8px;
+            margin-bottom: 15px;
+            width: 100%;
+            max-width: 500px;
+            justify-content: center;
+        }
+
+        .tab-btn {
+            background-color: rgba(255, 255, 255, 0.06);
+            color: var(--text-color);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            padding: 8px 16px;
+            border-radius: 20px;
+            cursor: pointer;
+            font-weight: 600;
+            transition: all 0.2s;
+            font-size: 0.9rem;
+        }
+
+        .tab-btn:hover {
+            background-color: rgba(255, 255, 255, 0.15);
+        }
+
+        .tab-btn.active {
+            background-color: var(--accent-color);
+            color: white;
+            border-color: var(--accent-color);
+        }
+    </style>
+</head>
+<body>
+
+<div id="app-container">
+    <div class="top-info" id="global-hud-bar">
+        <div class="coin-display">🪙 <span id="global-coins">100</span></div>
+        <div class="profile-hud">
+            <div class="avatar-circle">🏓
+                <div class="flag-mini" id="hud-flag">🇬🇧</div>
+            </div>
+            <span id="hud-name">Player</span>
+        </div>
+    </div>
+
+    <div id="screen-main" class="screen active">
+        <h1>Ping Pong Pro</h1>
+        <p style="margin-bottom: 35px; opacity: 0.7; font-size: 1.1rem;">Championship Table Tennis Simulation</p>
+        <button class="btn" onclick="switchScreen('screen-setup')">Play Match</button>
+        <button class="btn btn-secondary" onclick="switchScreen('screen-shop')">Equipment & Tables</button>
+        <button class="btn btn-secondary" onclick="switchScreen('screen-customise')">Customise Profile</button>
+        <button class="btn btn-secondary" onclick="switchScreen('screen-settings')">Settings</button>
+    </div>
+
+    <div id="screen-setup" class="screen">
+        <h2>Match Configuration</h2>
+        <div class="setting-row">
+            <label>AI Difficulty Level: <strong id="difficulty-label" style="color:var(--accent-color)">MEDIUM</strong></label>
+            <input type="range" id="slider-difficulty" min="0" max="3" step="1" value="1" oninput="updateDifficultySliderLabel()">
+        </div>
+        <div class="setting-row">
+            <label>Match Winning Target Score:</label>
+            <select id="select-score">
+                <option value="5">First to 5 Points</option>
+                <option value="11" selected>First to 11 Points</option>
+                <option value="21">First to 21 Points</option>
+            </select>
+        </div>
+        <div style="margin-top: 35px;">
+            <button class="btn btn-secondary" onclick="switchScreen('screen-main')">Back</button>
+            <button class="btn" onclick="startGame()">Start Match</button>
+        </div>
+    </div>
+
+    <div id="screen-shop" class="screen">
+        <h2>Equipment & Tables Shop</h2>
+        <div class="shop-tabs">
+            <button class="tab-btn active" onclick="switchShopTab('racket', this)">🏓 Rackets</button>
+            <button class="tab-btn" onclick="switchShopTab('ball', this)">🟡 Balls</button>
+            <button class="tab-btn" onclick="switchShopTab('table', this)">🟩 Tables</button>
+        </div>
+        <div class="grid-container" id="shop-grid"></div>
+        <button class="btn btn-secondary" onclick="switchScreen('screen-main')">Back to Menu</button>
+    </div>
+
+    <div id="screen-customise" class="screen">
+        <h2>Customise Profile</h2>
+        <div class="setting-row">
+            <label>Player Name:</label>
+            <input type="text" id="input-name" maxlength="12" value="Player" onchange="updateProfileName(this.value)">
+        </div>
+        <div style="margin: 15px 0 5px 0; font-weight: bold; width: 100%; max-width: 440px;">Select Country Allegiance:</div>
+        <div class="grid-container" id="flag-grid" style="grid-template-columns: repeat(4, 1fr); max-height: 180px;"></div>
+        <button class="btn btn-secondary" onclick="switchScreen('screen-main')">Save & Return</button>
+    </div>
+
+    <div id="screen-settings" class="screen">
+        <h2>System Settings</h2>
+        <div class="setting-row">
+            <label>Visual Color Theme:</label>
+            <button class="btn btn-secondary" style="min-width: 140px; margin: 0; padding: 6px 12px;" onclick="toggleVisualTheme()">Toggle Mode</button>
+        </div>
+        <div class="setting-row">
+            <label>Audio Audio System SFX:</label>
+            <select id="select-audio" onchange="updateAudioSystemSetting(this.value)">
+                <option value="on">Enabled</option>
+                <option value="off">Muted</option>
+            </select>
+        </div>
+        <div style="margin-top: 40px;">
+            <button class="btn btn-secondary" onclick="switchScreen('screen-main')">Back</button>
+        </div>
+    </div>
+
+    <div class="ingame-ui" id="game-ui">
+        <div class="hud-player-profile">
+            <span id="ui-player-flag">🇬🇧</span>
+            <span id="ui-player-name">Player</span>: <span id="ui-score-player" style="color:#3b82f6; font-size:1.6rem; margin-left:5px;">0</span>
+        </div>
+        
+        <div class="hud-actions">
+            <button class="hud-btn" onclick="togglePauseGame()">Pause</button>
+            <button class="hud-btn btn-exit" onclick="exitLiveMatch()">Exit</button>
+        </div>
+
+        <div class="hud-player-profile">
+            <span style="color:#ef4444; font-size:1.6rem; margin-right:5px;" id="ui-score-ai">0</span> : <span id="ui-ai-diff-tag">AI (MED)</span> 🤖
+        </div>
+    </div>
+
+    <div id="pause-overlay">
+        <h2 style="font-size: 2.5rem; margin-bottom: 20px; letter-spacing: 1px;">MATCH PAUSED</h2>
+        <button class="btn" onclick="togglePauseGame()">Resume Match</button>
+        <button class="btn btn-secondary" onclick="exitLiveMatch()">Exit to Main Menu</button>
+    </div>
+
+    <canvas id="game-canvas" width="800" height="600"></canvas>
+</div>
+
+<script>
+    let state = {
+        coins: 100,
+        name: "Player",
+        flag: "🇬🇧",
+        lightTheme: false,
+        audio: "on",
+        streak: 0,
+        unlockedItems: ["racket_default", "ball_default", "table_default"],
+        equippedRacket: "racket_default",
+        equippedBall: "ball_default",
+        equippedTable: "table_default"
+    };
+
+    let currentShopTab = "racket";
+
+    const shopItems = [
+        { id: "racket_default", type: "racket", name: "Classic Control", cost: 0, stat: "Standard Handle", modifier: 1.0, color: "#2563eb", rim: "#ffffff", carbon: false, glow: false },
+        { id: "racket_wood", type: "racket", name: "Vintage Cedar", cost: 50, stat: "+10% Speed Finish", modifier: 1.1, color: "#b45309", rim: "#fef3c7", carbon: false, glow: false },
+        { id: "racket_fast", type: "racket", name: "Carbon Striker", cost: 150, stat: "+30% Speed Finish", modifier: 1.3, color: "#a855f7", rim: "#111827", carbon: true, glow: false },
+        { id: "racket_control", type: "racket", name: "Phantom Spin", cost: 250, stat: "Angle Defense", modifier: 0.85, color: "#14b8a6", rim: "#e2e8f0", carbon: false, glow: false },
+        { id: "racket_ruby", type: "racket", name: "Ruby Ignite", cost: 350, stat: "+35% Fast Return", modifier: 1.35, color: "#dc2626", rim: "#fca5a5", carbon: true, glow: false },
+        { id: "racket_legendary", type: "racket", name: "Apex Overlord", cost: 500, stat: "Cosmic Aura Handle", modifier: 1.4, color: "#f59e0b", rim: "#ef4444", carbon: true, glow: true },
+        { id: "racket_void", type: "racket", name: "Void Eclipse", cost: 750, stat: "+50% Velocity Rift", modifier: 1.5, color: "#6366f1", rim: "#1e1b4b", carbon: true, glow: true },
+        
+        { id: "ball_default", type: "ball", name: "Classic Ball", cost: 0, stat: "Regulation Weight", modifier: 1.0, color: "#f97316", effect: "none" },
+        { id: "ball_white", type: "ball", name: "Championship White", cost: 30, stat: "Smooth Finish", modifier: 1.05, color: "#f8fafc", effect: "none" },
+        { id: "ball_neon", type: "ball", name: "Glow Sphere", cost: 120, stat: "Neon Rad Tracing", modifier: 1.1, color: "#39ff14", effect: "glow" },
+        { id: "ball_plasma", type: "ball", name: "Plasma Core", cost: 220, stat: "Ionized Speed", modifier: 1.18, color: "#06b6d4", effect: "glow" },
+        { id: "ball_fire", type: "ball", name: "Blaze Igniter", cost: 400, stat: "Thermal Trail FX", modifier: 1.25, color: "#ff3333", effect: "fire" },
+        { id: "ball_cosmic", type: "ball", name: "Nebula Pulse", cost: 600, stat: "Galactic Physics", modifier: 1.35, color: "#ec4899", effect: "fire" },
+        
+        { id: "table_default", type: "table", name: "Classic Table", cost: 0, stat: "Club Blue Court", color: "#155e75", lines: "#ffffff" },
+        { id: "table_forest", type: "table", name: "Forest Meadow", cost: 80, stat: "Traditional Turf", color: "#16a34a", lines: "#ffffff" },
+        { id: "table_neon", type: "table", name: "Cyber Grid", cost: 200, stat: "Laser Arena", color: "#0f111a", lines: "#06b6d4" },
+        { id: "table_royal", type: "table", name: "Royal Purple", cost: 350, stat: "Championship Gold", color: "#581c87", lines: "#fcd34d" },
+        { id: "table_magma", type: "table", name: "Volcanic Rift", cost: 550, stat: "Molten Surface", color: "#450a0a", lines: "#ea580c" },
+        { id: "table_obsidian", type: "table", name: "Obsidian Matrix", cost: 800, stat: "Dark Mode Pro", color: "#030712", lines: "#f43f5e" }
+    ];
+
+    const countries = [
+        { name: "UK", flag: "🇬🇧" }, { name: "USA", flag: "🇺🇸" }, { name: "Brazil", flag: "🇧🇷" },
+        { name: "France", flag: "🇫🇷" }, { name: "Germany", flag: "🇩🇪" }, { name: "Japan", flag: "🇯🇵" },
+        { name: "Spain", flag: "🇪🇸" }, { name: "Italy", flag: "🇮🇹" }
+    ];
+
+    const difficultyConfig = [
+        { label: "EASY", speed: 3.5, error: 0.25 },
+        { label: "MEDIUM", speed: 5.5, error: 0.15 },
+        { label: "HARD", speed: 7.5, error: 0.06 },
+        { label: "EXTREME", speed: 10.0, error: 0.01 }
+    ];
+
+    let isGamePaused = false;
+    let gameInterval = null;
+    let targetWinScore = 11;
+    let currentAiConfig = difficultyConfig[1];
+
+    let ball = { x: 400, y: 300, vx: 5, vy: 5, radius: 12, currentSpeed: 7.0 };
+    let player = { x: 80, y: 300, radius: 25, score: 0 };
+    let ai = { x: 720, y: 300, radius: 25, score: 0 };
+
+    let screenShakeAmplitude = 0;
+    let particles = [];
+    let trail = [];
+    let relativeMouseX = 80;
+    let relativeMouseY = 300;
+
+    const canvas = document.getElementById("game-canvas");
+    const ctx = canvas ? canvas.getContext("2d") : null;
+    
+    if (canvas) {
+        const handleInputMove = (clientX, clientY) => {
+            const boundaryRect = canvas.getBoundingClientRect();
+            const scaleX = canvas.width / boundaryRect.width;
+            const scaleY = canvas.height / boundaryRect.height;
+            relativeMouseX = (clientX - boundaryRect.left) * scaleX;
+            relativeMouseY = (clientY - boundaryRect.top) * scaleY;
+        };
+
+        canvas.addEventListener('mousemove', (e) => {
+            handleInputMove(e.clientX, e.clientY);
+        });
+
+        canvas.addEventListener('touchmove', (e) => {
+            if (e.touches.length > 0) {
+                handleInputMove(e.touches[0].clientX, e.touches[0].clientY);
+            }
+        }, { passive: true });
+
+        canvas.addEventListener('touchstart', (e) => {
+            if (e.touches.length > 0) {
+                handleInputMove(e.touches[0].clientX, e.touches[0].clientY);
+            }
+        }, { passive: true });
+    }
+
+    window.switchScreen = function(screenId) {
+        if (gameInterval) {
+            clearInterval(gameInterval);
+            gameInterval = null;
+        }
+
+        isGamePaused = false;
+        document.getElementById('pause-overlay').style.display = 'none';
+
+        const screens = document.querySelectorAll('.screen');
+        for (let i = 0; i < screens.length; i++) {
+            screens[i].style.display = 'none';
+            screens[i].classList.remove('active');
+        }
+        
+        document.getElementById('game-canvas').style.display = 'none';
+        document.getElementById('game-ui').style.display = 'none';
+        document.getElementById('global-hud-bar').style.display = 'flex';
+        
+        if (screenId) {
+            const destination = document.getElementById(screenId);
+            if (destination) {
+                destination.style.display = 'flex';
+                destination.classList.add('active');
+            }
+        }
+        
+        playSound('hit');
+        if (screenId === 'screen-shop') renderShopGrid();
+        if (screenId === 'screen-customise') renderCustomiseFlags();
+    };
+
+    window.switchShopTab = function(tabType, element) {
+        currentShopTab = tabType;
+        document.querySelectorAll('.tab-btn').forEach(btn => btn.classList.remove('active'));
+        element.classList.add('active');
+        renderShopGrid();
+        playSound('hit');
+    };
+
+    function loadSaveProfileState() {
+        try {
+            const data = window.localStorage.getItem("pingpong_pro_save_2026");
+            if (data) {
+                const parsed = JSON.parse(data);
+                if (parsed && typeof parsed === 'object') {
+                    state = Object.assign({}, state, parsed);
+                }
+            }
+        } catch(e) {}
+        syncUiDOMState();
+    }
+
+    function writeSaveProfileState() {
+        try {
+            window.localStorage.setItem("pingpong_pro_save_2026", JSON.stringify(state));
+        } catch(e) {}
+        syncUiDOMState();
+    }
+
+    function syncUiDOMState() {
+        document.getElementById("global-coins").innerText = state.coins;
+        document.getElementById("hud-name").innerText = state.name;
+        document.getElementById("hud-flag").innerText = state.flag;
+        document.getElementById("input-name").value = state.name;
+        document.getElementById("select-audio").value = state.audio;
+        
+        if (state.lightTheme) {
+            document.body.classList.add("light-mode");
+        } else {
+            document.body.classList.remove("light-mode");
+        }
+    }
+
+    window.toggleVisualTheme = function() {
+        state.lightTheme = !state.lightTheme;
+        writeSaveProfileState();
+    };
+
+    window.updateProfileName = function(val) {
+        if(val && val.trim() !== "") {
+            state.name = val.trim();
+            writeSaveProfileState();
+        }
+    };
+
+    window.updateAudioSystemSetting = function(val) {
+        state.audio = val;
+        writeSaveProfileState();
+    };
+
+    window.updateDifficultySliderLabel = function() {
+        const val = parseInt(document.getElementById("slider-difficulty").value);
+        document.getElementById("difficulty-label").innerText = difficultyConfig[val].label;
+    };
+
+    function renderCustomiseFlags() {
+        const container = document.getElementById("flag-grid");
+        if (!container) return;
+        container.innerHTML = "";
+        countries.forEach(c => {
+            const card = document.createElement("div");
+            card.className = "card" + (state.flag === c.flag ? ' selected' : '');
+            card.innerHTML = `<div style="font-size:2rem; margin-bottom: 5px;">${c.flag}</div><div style="font-size:0.9rem;">${c.name}</div>`;
+            card.onclick = () => {
+                state.flag = c.flag;
+                writeSaveProfileState();
+                renderCustomiseFlags();
+            };
+            container.appendChild(card);
+        });
+    }
+
+    function renderShopGrid() {
+        const container = document.getElementById("shop-grid");
+        if (!container) return;
+        container.innerHTML = "";
+        
+        const filteredItems = shopItems.filter(item => item.type === currentShopTab);
+        
+        filteredItems.forEach(item => {
+            const isUnlocked = state.unlockedItems.includes(item.id);
+            const isEquipped = state.equippedRacket === item.id || state.equippedBall === item.id || state.equippedTable === item.id;
+            
+            const card = document.createElement("div");
+            card.className = "card" + (isEquipped ? ' selected' : '');
+            
+            let btnLabel = `Buy 🪙${item.cost}`;
+            if (isUnlocked) btnLabel = "Equip";
+            if (isEquipped) btnLabel = "Active ✔";
+
+            const pCanvas = document.createElement("canvas");
+            pCanvas.width = 100;
+            pCanvas.height = 60;
+            pCanvas.className = "preview-canvas";
+            const pCtx = pCanvas.getContext("2d");
+
+            card.appendChild(pCanvas);
+
+            const labelDiv = document.createElement("div");
+            labelDiv.style = `font-weight:bold; font-size:0.95rem; margin-bottom:2px; color:${item.color || '#fff'}`;
+            labelDiv.innerText = item.name;
+            card.appendChild(labelDiv);
+
+            const statDiv = document.createElement("div");
+            statDiv.style = "font-size:0.75rem; opacity:0.75; margin-bottom:8px;";
+            statDiv.innerText = item.stat;
+            card.appendChild(statDiv);
+
+            const actionBtn = document.createElement("button");
+            actionBtn.className = "btn btn-secondary";
+            actionBtn.style = "min-width:110px; padding:5px 8px; font-size:0.8rem; margin: 0; pointer-events:none;";
+            actionBtn.innerText = btnLabel;
+            card.appendChild(actionBtn);
+            
+            card.onclick = () => {
+                if (!isUnlocked) {
+                    if (state.coins >= item.cost) {
+                        state.coins -= item.cost;
+                        state.unlockedItems.push(item.id);
+                        playSound('win');
+                    } else {
+                        alert("Need more coins!");
+                        return;
+                    }
+                } else {
+                    if (item.type === 'racket') state.equippedRacket = item.id;
+                    if (item.type === 'ball') state.equippedBall = item.id;
+                    if (item.type === 'table') state.equippedTable = item.id;
+                }
+                writeSaveProfileState();
+                renderShopGrid();
+            };
+
+            container.appendChild(card);
+
+            if (pCtx) {
+                pCtx.clearRect(0,0,100,60);
+                if (item.type === 'racket') {
+                    pCtx.save();
+                    pCtx.fillStyle = "#cca373"; pCtx.fillRect(46, 35, 8, 18);
+                    pCtx.fillStyle = item.rim; pCtx.beginPath(); pCtx.arc(50, 22, 14, 0, Math.PI*2); pCtx.fill();
+                    pCtx.fillStyle = item.color; pCtx.beginPath(); pCtx.arc(50, 22, 12, 0, Math.PI*2); pCtx.fill();
+                    pCtx.restore();
+                } else if (item.type === 'ball') {
+                    pCtx.save();
+                    pCtx.fillStyle = item.color;
+                    pCtx.beginPath(); pCtx.arc(50, 30, 10, 0, Math.PI*2); pCtx.fill();
+                    pCtx.restore();
+                } else if (item.type === 'table') {
+                    pCtx.fillStyle = item.color; pCtx.fillRect(10, 10, 80, 40);
+                    pCtx.strokeStyle = item.lines; pCtx.lineWidth = 1; pCtx.strokeRect(10, 10, 80, 40);
+                    pCtx.beginPath(); pCtx.moveTo(50, 10); pCtx.lineTo(50, 50); pCtx.stroke();
+                }
+            }
+        });
+    }
+
+    function playSound(type) {
+        if (state.audio !== "on") return;
+        try {
+            const ContextClass = window.AudioContext || window.webkitAudioContext;
+            if (!ContextClass) return;
+            const audioCtx = new ContextClass();
+            const osc = audioCtx.createOscillator();
+            const gainNode = audioCtx.createGain();
+            osc.connect(gainNode);
+            gainNode.connect(audioCtx.destination);
+
+            if (type === 'hit') {
+                osc.frequency.setValueAtTime(450, audioCtx.currentTime);
+                gainNode.gain.setValueAtTime(0.15, audioCtx.currentTime);
+                gainNode.gain.exponentialRampToValueAtTime(0.01, audioCtx.currentTime + 0.07);
+                osc.start(); osc.stop(audioCtx.currentTime + 0.07);
+            } else if (type === 'score') {
+                osc.frequency.setValueAtTime(180, audioCtx.currentTime);
+                osc.frequency.linearRampToValueAtTime(320, audioCtx.currentTime + 0.15);
+                gainNode.gain.setValueAtTime(0.12, audioCtx.currentTime);
+                gainNode.gain.exponentialRampToValueAtTime(0.01, audioCtx.currentTime + 0.18);
+                osc.start(); osc.stop(audioCtx.currentTime + 0.18);
+            } else if (type === 'win') {
+                osc.frequency.setValueAtTime(400, audioCtx.currentTime);
+                osc.frequency.setValueAtTime(600, audioCtx.currentTime + 0.1);
+                gainNode.gain.setValueAtTime(0.15, audioCtx.currentTime);
+                gainNode.gain.exponentialRampToValueAtTime(0.01, audioCtx.currentTime + 0.45);
+                osc.start(); osc.stop(audioCtx.currentTime + 0.45);
+            }
+        } catch(e) {}
+    }
+
+    window.togglePauseGame = function() {
+        if (!gameInterval && !isGamePaused) return; 
+        isGamePaused = !isGamePaused;
+        const pauseOverlay = document.getElementById('pause-overlay');
+        
+        if (isGamePaused) {
+            pauseOverlay.style.display = 'flex';
+        } else {
+            pauseOverlay.style.display = 'none';
+        }
+        playSound('hit');
+    };
+
+    window.exitLiveMatch = function() {
+        switchScreen('screen-main');
+    };
+
+    // --- Fixed & Completed startGame logic ---
+    window.startGame = function() {
+        if (!canvas || !ctx) return;
+        
+        document.getElementById('global-hud-bar').style.display = 'none';
+        document.querySelectorAll('.screen').forEach(s => {
+            s.style.display = 'none';
+            s.classList.remove('active');
+        });
+        
+        canvas.style.display = 'block';
+        document.getElementById('game-ui').style.display = 'flex';
+        document.getElementById('pause-overlay').style.display = 'none';
+        isGamePaused = false;
+
+        const scoreSelect = document.getElementById("select-score");
+        targetWinScore = scoreSelect ? parseInt(scoreSelect.value) : 11;
+        
+        const diffSlider = document.getElementById("slider-difficulty");
+        const diffIdx = diffSlider ? parseInt(diffSlider.value) : 1;
+        currentAiConfig = difficultyConfig[diffIdx];
+
+        // Sync HUD Elements
+        document.getElementById("ui-player-name").innerText = state.name;
+        document.getElementById("ui-player-flag").innerText = state.flag;
+        document.getElementById("ui-ai-diff-tag").innerText = `AI (${currentAiConfig.label})`;
+        
+        player.score = 0;
+        ai.score = 0;
+        updateHudScores();
+        resetBall(1);
+
+        particles = [];
+        trail = [];
+
+        if (gameInterval) clearInterval(gameInterval);
+        gameInterval = setInterval(gameLoop, 1000 / 60);
+    };
+
+    function updateHudScores() {
+        document.getElementById("ui-score-player").innerText = player.score;
+        document.getElementById("ui-score-ai").innerText = ai.score;
+    }
+
+    function resetBall(direction) {
+        ball.x = canvas.width / 2;
+        ball.y = canvas.height / 2;
+        ball.currentSpeed = 6.0;
+        
+        // Ensure standard horizontal push depending on who scored
+        ball.vx = direction * ball.currentSpeed;
+        ball.vy = (Math.random() * 2 - 1) * 3;
+    }
+
+    function gameLoop() {
+        if (isGamePaused) return;
+
+        updatePhysics();
+        drawGame();
+    }
+
+    function updatePhysics() {
+        // Player Follows Mouse/Touch Y Position directly inside boundaries
+        player.y = Math.max(player.radius + 40, Math.min(canvas.height - player.radius - 40, relativeMouseY));
+        player.x = Math.max(player.radius + 20, Math.min(canvas.width / 2 - 40, relativeMouseX));
+
+        // AI Logic Engine with difficulty parameters
+        const diffY = ball.y - ai.y;
+        if (Math.random() > currentAiConfig.error) {
+            if (diffY > 10) {
+                ai.y += currentAiConfig.speed;
+            } else if (diffY < -10) {
+                ai.y -= currentAiConfig.speed;
+            }
+        }
+        ai.y = Math.max(ai.radius + 40, Math.min(canvas.height - ai.radius - 40, ai.y));
+
+        // Save ball movement trail tracks
+        trail.push({ x: ball.x, y: ball.y });
+        if (trail.length > 8) trail.shift();
+
+        // Ball translation physics updates
+        ball.x += ball.vx;
+        ball.y += ball.vy;
+
+        // Top / Bottom wall bounds bounce reflections
+        if (ball.y - ball.radius < 30 || ball.y + ball.radius > canvas.height - 30) {
+            ball.vy = -ball.vy;
+            ball.y = ball.y - ball.radius < 30 ? 30 + ball.radius : canvas.height - 30 - ball.radius;
+            createHitParticles(ball.x, ball.y, '#f8fafc');
+            playSound('hit');
+        }
+
+        // Racket modifier updates
+        const racketData = shopItems.find(item => item.id === state.equippedRacket) || shopItems[0];
+        const speedModifier = racketData.modifier || 1.0;
+
+        // Player Racket Collision Hit-test
+        let distX = ball.x - player.x;
+        let distY = ball.y - player.y;
+        let distance = Math.sqrt(distX * distX + distY * distY);
+        if (distance < ball.radius + player.radius && ball.vx < 0) {
+            let angle = Math.atan2(distY, distX);
+            ball.currentSpeed = Math.min(16, (ball.currentSpeed + 0.4) * speedModifier);
+            ball.vx = Math.cos(angle) * ball.currentSpeed;
+            ball.vy = Math.sin(angle) * ball.currentSpeed;
+            screenShakeAmplitude = 5;
+            createHitParticles(ball.x, ball.y, racketData.color);
+            playSound('hit');
+        }
+
+        // AI Racket Collision Hit-test
+        distX = ball.x - ai.x;
+        distY = ball.y - ai.y;
+        distance = Math.sqrt(distX * distX + distY * distY);
+        if (distance < ball.radius + ai.radius && ball.vx > 0) {
+            let angle = Math.atan2(distY, distX);
+            ball.currentSpeed = Math.min(16, ball.currentSpeed + 0.4);
+            ball.vx = Math.cos(angle) * ball.currentSpeed;
+            ball.vy = Math.sin(angle) * ball.currentSpeed;
+            createHitParticles(ball.x, ball.y, '#ef4444');
+            playSound('hit');
+        }
+
+        // Scoring Zone Verification
+        if (ball.x < 0) {
+            ai.score++;
+            playSound('score');
+            updateHudScores();
+            checkMatchEndConditions();
+        } else if (ball.x > canvas.width) {
+            player.score++;
+            playSound('score');
+            updateHudScores();
+            checkMatchEndConditions();
+        }
+
+        // Handle structural systems particles engine state ticking
+        for (let i = particles.length - 1; i >= 0; i--) {
+            particles[i].x += particles[i].vx;
+            particles[i].y += particles[i].vy;
+            particles[i].life -= 0.04;
+            if (particles[i].life <= 0) particles.splice(i, 1);
+        }
+
+        if (screenShakeAmplitude > 0) screenShakeAmplitude -= 0.4;
+    }
+
+    function checkMatchEndConditions() {
+        if (player.score >= targetWinScore) {
+            clearInterval(gameInterval);
+            gameInterval = null;
+            let earnings = targetWinScore * 5;
+            state.coins += earnings;
+            alert(`Victory! You won the tournament match! 🏆 Earned: 🪙${earnings}`);
+            writeSaveProfileState();
+            switchScreen('screen-main');
+        } else if (ai.score >= targetWinScore) {
+            clearInterval(gameInterval);
+            gameInterval = null;
+            alert("Match Over. The AI opponent wins this round!");
+            switchScreen('screen-main');
+        } else {
+            resetBall(ball.x < 0 ? 1 : -1);
+        }
+    }
+
+    function createHitParticles(x, y, color) {
+        for (let i = 0; i < 12; i++) {
+            particles.push({
+                x: x, y: y,
+                vx: (Math.random() * 2 - 1) * 4,
+                vy: (Math.random() * 2 - 1) * 4,
+                life: 1.0,
+                color: color
+            });
+        }
+    }
+
+    function drawGame() {
+        ctx.save();
+        
+        // Handle screen shake viewport offsets
+        if (screenShakeAmplitude > 0) {
+            let dx = (Math.random() * 2 - 1) * screenShakeAmplitude;
+            let dy = (Math.random() * 2 - 1) * screenShakeAmplitude;
+            ctx.translate(dx, dy);
+        }
+
+        // Extract and paint Custom Table background styling settings definitions map
+        const tableData = shopItems.find(item => item.id === state.equippedTable) || shopItems[12];
+        ctx.fillStyle = tableData.color;
+        ctx.fillRect(0, 0, canvas.width, canvas.height);
+
+        // Outside limits outer lines
+        ctx.strokeStyle = tableData.lines;
+        ctx.lineWidth = 4;
+        ctx.strokeRect(30, 30, canvas.width - 60, canvas.height - 60);
+
+        // Center division court net line
+        ctx.beginPath();
+        ctx.setLineDash([10, 10]);
+        ctx.moveTo(canvas.width / 2, 30);
+        ctx.lineTo(canvas.width / 2, canvas.height - 30);
+        ctx.stroke();
+        ctx.setLineDash([]); // Reset line pattern
+
+        // Render Trail
+        trail.forEach((t, index) => {
+            ctx.fillStyle = `rgba(255, 255, 255, ${0.05 * index})`;
+            ctx.beginPath();
+            ctx.arc(t.x, t.y, ball.radius * (index / trail.length), 0, Math.PI * 2);
+            ctx.fill();
+        });
+
+        // Paint Particles Engine
+        particles.forEach(p => {
+            ctx.fillStyle = p.color;
+            ctx.globalAlpha = p.life;
+            ctx.beginPath();
+            ctx.arc(p.x, p.y, 3, 0, Math.PI * 2);
+            ctx.fill();
+        });
+        ctx.globalAlpha = 1.0;
+
+        // Render Active Custom Ball Asset
+        const ballData = shopItems.find(item => item.id === state.equippedBall) || shopItems[7];
+        ctx.fillStyle = ballData.color;
+        ctx.beginPath();
+        ctx.arc(ball.x, ball.y, ball.radius, 0, Math.PI * 2);
+        ctx.fill();
+
+        // Render Player Handle Racket Graphic Paddle
+        const racketData = shopItems.find(item => item.id === state.equippedRacket) || shopItems[0];
+        ctx.fillStyle = "#cca373"; // Wooden handle stem
+        ctx.fillRect(player.x - 4, player.y + 10, 8, 20);
+        ctx.fillStyle = racketData.rim;
+        ctx.beginPath(); ctx.arc(player.x, player.y, player.radius, 0, Math.PI * 2); ctx.fill();
+        ctx.fillStyle = racketData.color;
+        ctx.beginPath(); ctx.arc(player.x, player.y, player.radius - 2, 0, Math.PI * 2); ctx.fill();
+
+        // Render AI opponent Racket Graphic Paddle
+        ctx.fillStyle = "#cca373";
+        ctx.fillRect(ai.x - 4, ai.y + 10, 8, 20);
+        ctx.fillStyle = "#ffffff";
+        ctx.beginPath(); ctx.arc(ai.x, ai.y, ai.radius, 0, Math.PI * 2); ctx.fill();
+        ctx.fillStyle = "#ef4444"; // Opponent standard signature color plate
+        ctx.beginPath(); ctx.arc(ai.x, ai.y, ai.radius - 2, 0, Math.PI * 2); ctx.fill();
+
+        ctx.restore();
+    }
+
+    // Initial system configurations payload bootstrapping initialization routing on setup phase execution context
+    window.onload = function() {
+        loadSaveProfileState();
+    };
+</script>
+</body>
+</html>
